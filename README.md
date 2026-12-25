@@ -10,18 +10,18 @@ SQL Server 2022(Docker for local development)
 OpenAPI with Swagger UI
 
 Endpoints
-**POST	/customers**	Register a customer
-**GET	/customers, /customers/{id}	**List or fetch customers
-**POST	/plans**	Create a plan
-**GET	/plans, /plans/{id}**	List or fetch plans
-**POST	/subscriptions**	Subscribe a customer to a plan
-**GET	/subscriptions/{id}**	Fetch a subscription
-**POST	/subscriptions/{id}/change-plan**	Move to another plan
-**POST	/subscriptions/{id}/cancel**	Cancel a subscription
-**POST	/billing/run**	Issue invoices for a given month
-**GET	/invoices?customerId={id}**	List a customer's invoices
-**POST	/invoices/{id}/pay**	Record an invoice as paid
-**GET	/health**	Health check, including the database
+| POST | `/customers` | Register a customer |
+| GET | `/customers`, `/customers/{id}` | List or fetch customers |
+| POST | `/plans` | Create a plan |
+| GET | `/plans`, `/plans/{id}` | List or fetch plans |
+| POST | `/subscriptions` | Subscribe a customer to a plan |
+| GET | `/subscriptions/{id}` | Fetch a subscription |
+| POST | `/subscriptions/{id}/change-plan` | Move to another plan |
+| POST | `/subscriptions/{id}/cancel` | Cancel a subscription |
+| POST | `/billing/run` | Issue invoices for a given month |
+| GET | `/invoices?customerId={id}` | List a customer's invoices |
+| POST | `/invoices/{id}/pay` | Record an invoice as paid |
+| GET | `/health` | Health check, including the database |
 
 - **Billing runs are safe to repeat.** Subscriptions already invoiced for the month are skipped, and a unique database index on subscription and period prevents duplicates if two runs overlap.
 - **Invoices keep their own amount and currency.** Later plan changes don't alter past invoices.
