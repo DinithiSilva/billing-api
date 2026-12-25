@@ -9,7 +9,9 @@ Entity Framework Core 10 with migrations
 SQL Server 2022(Docker for local development)
 OpenAPI with Swagger UI
 
-Endpoints
+
+| Method | Path | Purpose |
+|---|---|---|
 | POST | `/customers` | Register a customer |
 | GET | `/customers`, `/customers/{id}` | List or fetch customers |
 | POST | `/plans` | Create a plan |
