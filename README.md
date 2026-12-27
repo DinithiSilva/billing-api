@@ -1,7 +1,7 @@
 A subscription billing REST API built with ASP.NET Core and .NET 10.
 It manages customers, plans and subscriptions, and runs a monthly billing process that issues one invoice per active subscription.
 
-Status: the core API works locally and automated tests are implemented. Containerisation and Azure deployment are next
+Status: the core API works locally, automated tests and containerisation are implemented. Azure deployment is next
 
 Tech stack
 .NET 10, ASP.NET Core Web API
@@ -31,7 +31,6 @@ OpenAPI with Swagger UI
 - **Endpoints are secure by default.** A fallback authorization policy requires an API key unless an endpoint opts out.
 
 Next Steps:
-- Dockerfile
 - Invoice events through Azure Service Bus, handled by an Azure Functio
 -  Monitoring with Application Insights
 -  Azure infrastructure
