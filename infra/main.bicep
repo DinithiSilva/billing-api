@@ -1,6 +1,6 @@
 param location string = resourceGroup().location
 
-param image string = 'ghcr.io/dinithisilva/billing-api:33d41378443ea98671112bd0e83118dc891edcc8'
+param image string
 param port int = 8080
 
 resource env 'Microsoft.App/managedEnvironments@2025-01-01' = {
