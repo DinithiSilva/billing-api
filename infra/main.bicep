@@ -58,6 +58,14 @@ resource api 'Microsoft.App/containerApps@2025-01-01' = {
               value: 'Production'
             }
             {
+              name: 'ASPNETCORE_FORWARDEDHEADERS_ENABLED'
+              value: 'true'
+            }
+            {
+              name: 'Swagger__Enabled'
+              value: 'true'
+            }
+            {
               name: 'ApiKey__Key'
               secretRef: 'api-key'
             }

@@ -80,13 +80,16 @@ var app = builder.Build();
 app.UseExceptionHandler();
 app.UseStatusCodePages();   // gives empty 401/404 responses a problem-details body
 
-if (app.Environment.IsDevelopment())
+// Swagger always on locally and on in Azure only when Swagger__Enabled is true
+if (app.Environment.IsDevelopment() || app.Configuration.GetValue<bool>("Swagger:Enabled"))
 {
     app.MapOpenApi().AllowAnonymous();
-    app.UseSwaggerUI(o => o.SwaggerEndpoint("/openapi/v1.json", "Billing API v1"));   // at /swagger
+    app.UseSwaggerUI(o => o.SwaggerEndpoint("/openapi/v1.json", "Billing API v1"));
+}
 
-    // Apply pending migrations on startup, for local development only.
-    // In Azure, migrations run from the CI/CD pipeline instead (Day 4).
+// Apply pending migrations on startup, for local development only
+if (app.Environment.IsDevelopment())
+{
     using var scope = app.Services.CreateScope();
     scope.ServiceProvider.GetRequiredService<BillingDbContext>().Database.Migrate();
 }
