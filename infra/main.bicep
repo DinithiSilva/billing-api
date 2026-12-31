@@ -1,10 +1,8 @@
 param location string = resourceGroup().location
 
-// Microsoft's sample image for now; later this becomes your billing-api image
-param image string = 'mcr.microsoft.com/azuredocs/containerapps-helloworld:latest'
-param port int = 80
+param image string = 'ghcr.io/dinithisilva/billing-api:33d41378443ea98671112bd0e83118dc891edcc8'
+param port int = 8080
 
-// the shared space your containers run in (like an ECS cluster)
 resource env 'Microsoft.App/managedEnvironments@2025-01-01' = {
   name: 'env-billing'
   location: location
@@ -18,12 +16,14 @@ resource env 'Microsoft.App/managedEnvironments@2025-01-01' = {
   }
 }
 
-// your API (like an ECS service)
 resource api 'Microsoft.App/containerApps@2025-01-01' = {
   name: 'app-billing'
   location: location
   identity: {
-    type: 'SystemAssigned'
+    type: 'UserAssigned'
+    userAssignedIdentities: {
+      '${apiIdentity.id}': {}
+    }
   }
   properties: {
     environmentId: env.id
@@ -33,12 +33,39 @@ resource api 'Microsoft.App/containerApps@2025-01-01' = {
         targetPort: port
         allowInsecure: false
       }
+      // fetch the secrets from Key Vault
+      secrets: [
+        {
+          name: 'api-key'
+          keyVaultUrl: apiKeySecret.properties.secretUri
+          identity: apiIdentity.id
+        }
+        {
+          name: 'billing-db'
+          keyVaultUrl: dbSecret.properties.secretUri
+          identity: apiIdentity.id
+        }
+      ]
     }
     template: {
       containers: [
         {
           name: 'billing-api'
           image: image
+          env: [
+            {
+              name: 'ASPNETCORE_ENVIRONMENT'
+              value: 'Production'
+            }
+            {
+              name: 'ApiKey__Key'
+              secretRef: 'api-key'
+            }
+            {
+              name: 'ConnectionStrings__Billing'
+              secretRef: 'billing-db'
+            }
+          ]
           resources: {
             cpu: json('0.25')
             memory: '0.5Gi'
@@ -51,6 +78,10 @@ resource api 'Microsoft.App/containerApps@2025-01-01' = {
       }
     }
   }
+  // the vault access must exist before the app starts
+  dependsOn: [
+    apiCanReadSecrets
+  ]
 }
 
 output apiUrl string = 'https://${api.properties.configuration.ingress.fqdn}'
@@ -88,7 +119,7 @@ resource billingDb 'Microsoft.Sql/servers/databases@2023-08-01' = {
   }
 }
 
-// lets your container app reach the database
+// lets  container app reach the database
 resource allowAzure 'Microsoft.Sql/servers/firewallRules@2023-08-01' = {
   parent: sqlServer
   name: 'AllowAzureServices'
