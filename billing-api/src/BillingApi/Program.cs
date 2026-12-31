@@ -21,7 +21,7 @@ builder.Services.AddControllers()
 builder.Services.AddDbContext<BillingDbContext>(options =>
     options.UseSqlServer(
     builder.Configuration.GetConnectionString("Billing"),
-    sql => sql.EnableRetryOnFailure())););
+    sql => sql.EnableRetryOnFailure()));
 
 // Lifetimes: Scoped = one per HTTP request, Singleton = one for the app, Transient = new each time.
 builder.Services.AddScoped<SubscriptionService>();
