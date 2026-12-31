@@ -7,7 +7,6 @@ using Microsoft.AspNetCore.Authorization;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.OpenApi;
 
-// Program.cs is both the "main" method and the Spring @Configuration classes.
 // Part 1 registers services in the DI container (like @Bean definitions).
 // Part 2 builds the HTTP pipeline (like the servlet filter chain).
 var builder = WebApplication.CreateBuilder(args);   
@@ -19,9 +18,10 @@ builder.Services.AddControllers()
 
 // EF Core + SQL Server. The connection string comes from configuration:
 // appsettings.json -> appsettings.{Environment}.json -> environment variables (later wins),
-// much like application.yml + profiles in Spring Boot.
 builder.Services.AddDbContext<BillingDbContext>(options =>
-    options.UseSqlServer(builder.Configuration.GetConnectionString("Billing")));
+    options.UseSqlServer(
+    builder.Configuration.GetConnectionString("Billing"),
+    sql => sql.EnableRetryOnFailure())););
 
 // Lifetimes: Scoped = one per HTTP request, Singleton = one for the app, Transient = new each time.
 builder.Services.AddScoped<SubscriptionService>();
