@@ -73,6 +73,10 @@ resource api 'Microsoft.App/containerApps@2025-01-01' = {
               name: 'ConnectionStrings__Billing'
               secretRef: 'billing-db'
             }
+            {
+              name: 'APPLICATIONINSIGHTS_CONNECTION_STRING'
+              value: appInsights.properties.ConnectionString
+            }
           ]
           resources: {
             cpu: json('0.25')
@@ -192,5 +196,31 @@ resource apiCanReadSecrets 'Microsoft.Authorization/roleAssignments@2022-04-01' 
     roleDefinitionId: secretsUserRole
     principalId: apiIdentity.properties.principalId
     principalType: 'ServicePrincipal'
+  }
+}
+
+// where the telemetry is stored
+resource logs 'Microsoft.OperationalInsights/workspaces@2023-09-01' = {
+  name: 'log-billing'
+  location: location
+  properties: {
+    sku: {
+      name: 'PerGB2018'
+    }
+    retentionInDays: 30
+    workspaceCapping: {
+      dailyQuotaGb: json('0.1')
+    }
+  }
+}
+
+// the monitoring views on top of that store
+resource appInsights 'Microsoft.Insights/components@2020-02-02' = {
+  name: 'appi-billing'
+  location: location
+  kind: 'web'
+  properties: {
+    Application_Type: 'web'
+    WorkspaceResourceId: logs.id
   }
 }

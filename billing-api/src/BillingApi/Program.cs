@@ -6,12 +6,20 @@ using BillingApi.Services;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.OpenApi;
+using Microsoft.OpenTelemetry;
 
 // Part 1 registers services in the DI container (like @Bean definitions).
 // Part 2 builds the HTTP pipeline (like the servlet filter chain).
 var builder = WebApplication.CreateBuilder(args);   
 
 // ---------- Part 1: services ----------
+
+// Monitoring: sends requests, SQL calls, exceptions and logs to Application Insights.
+// Stays off when there is no connection string, so local runs and tests send nothing.
+if (!string.IsNullOrEmpty(builder.Configuration["APPLICATIONINSIGHTS_CONNECTION_STRING"]))
+{
+    builder.UseMicrosoftOpenTelemetry(o => o.Exporters = ExportTarget.AzureMonitor);
+}
 
 builder.Services.AddControllers()
     .AddJsonOptions(o => o.JsonSerializerOptions.Converters.Add(new JsonStringEnumConverter()));
